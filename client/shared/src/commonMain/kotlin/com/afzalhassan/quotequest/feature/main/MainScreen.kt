@@ -31,10 +31,10 @@ import quotequest.shared.generated.resources.tab_profile
 import quotequest.shared.generated.resources.tab_quiz
 import quotequest.shared.generated.resources.tab_settings
 
-private enum class MainTab(val label: StringResource, val icon: DrawableResource) {
-    Quiz(Res.string.tab_quiz, Res.drawable.ic_quiz),
-    Settings(Res.string.tab_settings, Res.drawable.ic_settings),
-    Profile(Res.string.tab_profile, Res.drawable.ic_profile),
+private enum class MainTab(val icon: DrawableResource, val label: StringResource) {
+    Quiz(Res.drawable.ic_quiz, Res.string.tab_quiz),
+    Settings(Res.drawable.ic_settings, Res.string.tab_settings),
+    Profile(Res.drawable.ic_profile, Res.string.tab_profile),
 }
 
 @Composable
@@ -48,18 +48,13 @@ fun MainScreen() {
                 HorizontalDivider()
                 NavigationBar {
                     MainTab.entries.forEach { tab ->
-                        NavigationBarItem(
-                            selected = tab == selectedTab,
-                            onClick = { selectedTab = tab },
-                            icon = { Icon(painterResource(tab.icon), contentDescription = null) },
-                            label = { Text(stringResource(tab.label)) },
-                        )
+                        NavigationBarItem(icon = { Icon(painterResource(tab.icon), contentDescription = null) }, label = { Text(stringResource(tab.label)) }, onClick = { selectedTab = tab }, selected = tab == selectedTab)
                     }
                 }
             }
         },
     ) { innerPadding ->
-        Crossfade(targetState = selectedTab, modifier = Modifier.padding(innerPadding), label = "tab") { tab ->
+        Crossfade(modifier = Modifier.padding(innerPadding), label = "tab", targetState = selectedTab) { tab ->
             tabStates.SaveableStateProvider(tab.name) {
                 when (tab) {
                     MainTab.Quiz -> QuizScreen()

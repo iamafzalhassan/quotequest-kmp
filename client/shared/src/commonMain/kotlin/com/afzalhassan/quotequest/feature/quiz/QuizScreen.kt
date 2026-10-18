@@ -56,138 +56,100 @@ import quotequest.shared.generated.resources.tab_quiz
 @Composable
 fun QuizScreen(viewModel: QuizViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    QuizContent(state = state, onAnswer = viewModel::answer, onNext = viewModel::next, onRestart = viewModel::restart)
+    QuizContent(onAnswer = viewModel::answer, onNext = viewModel::next, onRestart = viewModel::restart, state = state)
 }
 
 @Composable
-private fun QuizContent(
-    state: QuizUiState,
-    onAnswer: (Answer) -> Unit,
-    onNext: () -> Unit,
-    onRestart: () -> Unit,
+private fun QuizContent(onNext: () -> Unit, onRestart: () -> Unit, onAnswer: (Answer) -> Unit, state: QuizUiState) = TabPage(
+    error = (state as? QuizUiState.Error)?.message,
+    isLoading = state is QuizUiState.Loading,
+    onRetry = onRestart,
+    title = stringResource(Res.string.tab_quiz),
 ) {
-    TabPage(
-        title = stringResource(Res.string.tab_quiz),
-        isLoading = state is QuizUiState.Loading,
-        error = (state as? QuizUiState.Error)?.message,
-        onRetry = onRestart,
-    ) {
-        when (state) {
-            QuizUiState.Loading, is QuizUiState.Error -> Unit
-            is QuizUiState.Playing -> {
-                Progress(index = state.index, total = state.questions.size, score = state.score)
-                Question(state)
-                state.error?.let { InlineError(stringResource(it)) }
-                AnswerButtons(state, onAnswer)
-                state.feedback?.let { FeedbackDialog(it, onOk = onNext) }
-            }
-            is QuizUiState.Finished -> Results(state, onRestart)
+    when (state) {
+        QuizUiState.Loading, is QuizUiState.Error -> Unit
+        is QuizUiState.Playing -> {
+            Progress(index = state.index, score = state.score, total = state.questions.size)
+            Question(state)
+            state.error?.let { InlineError(stringResource(it)) }
+            AnswerButtons(onAnswer, state)
+            state.feedback?.let { FeedbackDialog(feedback = it, onOk = onNext) }
         }
+        is QuizUiState.Finished -> Results(onRestart, state)
     }
 }
 
 @Composable
-private fun Progress(index: Int, total: Int, score: Int) {
+private fun Progress(index: Int, score: Int, total: Int) {
     val progress by animateFloatAsState((index + 1f) / total, label = "quizProgress")
     Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(stringResource(Res.string.quiz_progress, index + 1, total), style = AppTheme.textStyles.label)
             Text(stringResource(Res.string.quiz_score, score), style = AppTheme.textStyles.label)
         }
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(AppSpacing.xs)
-                .clip(CircleShape)
-                .background(AppColors.surfaceField),
-        ) {
-            Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(AppColors.primary))
-        }
+        Box(Modifier.fillMaxWidth().height(AppSpacing.xs).clip(CircleShape).background(AppColors.surfaceField)) { Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(AppColors.primary)) }
     }
 }
 
 @Composable
-private fun Question(playing: QuizUiState.Playing) {
-    AppCard {
-        Text("“${playing.question.text}”", style = AppTheme.textStyles.quote)
-        Text(
-            text = when (playing.mode) {
-                QuizMode.BINARY -> stringResource(Res.string.quiz_binary_prompt, playing.question.authors.first())
-                QuizMode.MULTIPLE -> stringResource(Res.string.quiz_multiple_prompt)
-            },
-            style = AppTheme.textStyles.sectionHeading,
-        )
-    }
-}
-
-@Composable
-private fun AnswerButtons(playing: QuizUiState.Playing, onAnswer: (Answer) -> Unit) {
-    when (playing.mode) {
-        QuizMode.BINARY -> {
-            val author = playing.question.authors.first()
-            Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
-                AnswerButton(stringResource(Res.string.quiz_yes), Answer(author, true), playing.pendingAnswer, onAnswer, Modifier.weight(1f))
-                AnswerButton(stringResource(Res.string.quiz_no), Answer(author, false), playing.pendingAnswer, onAnswer, Modifier.weight(1f))
-            }
-        }
-        QuizMode.MULTIPLE -> Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
-            playing.question.authors.forEach { author ->
-                AnswerButton(author, Answer(author, true), playing.pendingAnswer, onAnswer, Modifier.fillMaxWidth())
-            }
-        }
-    }
-}
-
-@Composable
-private fun AnswerButton(text: String, answer: Answer, pending: Answer?, onAnswer: (Answer) -> Unit, modifier: Modifier) {
-    SecondaryButton(
-        text = text,
-        onClick = { onAnswer(answer) },
-        modifier = modifier,
-        enabled = pending == null,
-        isLoading = pending == answer,
-    )
-}
-
-@Composable
-private fun FeedbackDialog(feedback: AnswerResponse, onOk: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onOk,
-        properties = DialogProperties(dismissOnClickOutside = false),
-        title = {
-            Text(
-                text = stringResource(if (feedback.correct) Res.string.quiz_correct else Res.string.quiz_wrong),
-                color = if (feedback.correct) AppColors.success else AppColors.danger,
-            )
-        },
-        text = { Text(stringResource(Res.string.quiz_right_answer, feedback.rightAnswer)) },
-        confirmButton = {
-            TextButton(onClick = onOk) { Text(stringResource(Res.string.action_ok)) }
+private fun Question(playing: QuizUiState.Playing) = AppCard {
+    Text("“${playing.question.text}”", style = AppTheme.textStyles.quote)
+    Text(
+        style = AppTheme.textStyles.sectionHeading,
+        text = when (playing.mode) {
+            QuizMode.BINARY -> stringResource(Res.string.quiz_binary_prompt, playing.question.authors.first())
+            QuizMode.MULTIPLE -> stringResource(Res.string.quiz_multiple_prompt)
         },
     )
 }
 
 @Composable
-private fun Results(finished: QuizUiState.Finished, onRestart: () -> Unit) {
+private fun AnswerButtons(onAnswer: (Answer) -> Unit, playing: QuizUiState.Playing) = when (playing.mode) {
+    QuizMode.BINARY -> {
+        val author = playing.question.authors.first()
+        Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
+            AnswerButton(modifier = Modifier.weight(1f), answer = Answer(answeredYes = true, author = author), onAnswer = onAnswer, pending = playing.pendingAnswer, text = stringResource(Res.string.quiz_yes))
+            AnswerButton(modifier = Modifier.weight(1f), answer = Answer(answeredYes = false, author = author), onAnswer = onAnswer, pending = playing.pendingAnswer, text = stringResource(Res.string.quiz_no))
+        }
+    }
+    QuizMode.MULTIPLE -> Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
+        playing.question.authors.forEach { author -> AnswerButton(modifier = Modifier.fillMaxWidth(), answer = Answer(answeredYes = true, author = author), onAnswer = onAnswer, pending = playing.pendingAnswer, text = author) }
+    }
+}
+
+@Composable
+private fun AnswerButton(text: String, onAnswer: (Answer) -> Unit, answer: Answer, pending: Answer?, modifier: Modifier) = SecondaryButton(
+    modifier = modifier,
+    enabled = pending == null,
+    isLoading = pending == answer,
+    onClick = { onAnswer(answer) },
+    text = text,
+)
+
+@Composable
+private fun FeedbackDialog(onOk: () -> Unit, feedback: AnswerResponse) = AlertDialog(
+    confirmButton = { TextButton(onClick = onOk) { Text(stringResource(Res.string.action_ok)) } },
+    onDismissRequest = onOk,
+    properties = DialogProperties(dismissOnClickOutside = false),
+    text = { Text(stringResource(Res.string.quiz_right_answer, feedback.rightAnswer)) },
+    title = { Text(color = if (feedback.correct) AppColors.success else AppColors.danger, text = stringResource(if (feedback.correct) Res.string.quiz_correct else Res.string.quiz_wrong)) },
+)
+
+@Composable
+private fun Results(onRestart: () -> Unit, finished: QuizUiState.Finished) {
     AppCard(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(stringResource(Res.string.results_title), style = AppTheme.textStyles.sectionHeading)
         Text(stringResource(Res.string.results_score, finished.score, finished.total), style = AppTheme.textStyles.display)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            Stat(stringResource(Res.string.results_correct), finished.score, AppColors.success)
-            Stat(stringResource(Res.string.results_wrong), finished.total - finished.score, AppColors.danger)
+            Stat(color = AppColors.success, label = stringResource(Res.string.results_correct), value = finished.score)
+            Stat(color = AppColors.danger, label = stringResource(Res.string.results_wrong), value = finished.total - finished.score)
         }
     }
-    PrimaryButton(
-        text = stringResource(Res.string.results_start_again),
-        onClick = onRestart,
-        modifier = Modifier.fillMaxWidth(),
-    )
+    PrimaryButton(modifier = Modifier.fillMaxWidth(), onClick = onRestart, text = stringResource(Res.string.results_start_again))
 }
 
 @Composable
-private fun Stat(label: String, value: Int, color: Color) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value.toString(), style = AppTheme.textStyles.screenTitle.copy(color = color))
-        Text(label, style = AppTheme.textStyles.label)
-    }
+private fun Stat(value: Int, label: String, color: Color) = Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Text(value.toString(), style = AppTheme.textStyles.screenTitle.copy(color = color))
+    Text(label, style = AppTheme.textStyles.label)
 }

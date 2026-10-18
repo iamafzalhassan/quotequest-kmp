@@ -12,12 +12,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class ProfileViewModel(
-    private val api: QuoteQuestApi,
-    private val localStore: LocalStore,
-) : ViewModel() {
-
+class ProfileViewModel(private val localStore: LocalStore, private val api: QuoteQuestApi) : ViewModel() {
     private val _state = MutableStateFlow(ProfileUiState())
+
     val state: StateFlow<ProfileUiState> = _state.asStateFlow()
 
     init {

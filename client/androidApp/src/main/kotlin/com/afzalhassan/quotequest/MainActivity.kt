@@ -12,12 +12,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         var isReady = false
         installSplashScreen().setKeepOnScreenCondition { !isReady }
-        val barStyle = SystemBarStyle.light(scrim = Color.TRANSPARENT, darkScrim = Color.TRANSPARENT)
-        enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+        val barStyle = SystemBarStyle.light(darkScrim = Color.TRANSPARENT, scrim = Color.TRANSPARENT)
+        enableEdgeToEdge(navigationBarStyle = barStyle, statusBarStyle = barStyle)
         super.onCreate(savedInstanceState)
 
-        setContent {
-            App(onReady = { isReady = true })
-        }
+        setContent { App(onReady = { isReady = true }) }
     }
 }

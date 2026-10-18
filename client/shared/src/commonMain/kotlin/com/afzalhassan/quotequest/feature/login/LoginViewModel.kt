@@ -22,12 +22,9 @@ import quotequest.shared.generated.resources.error_invalid_credentials
 import quotequest.shared.generated.resources.error_password_required
 import quotequest.shared.generated.resources.error_session_expired
 
-class LoginViewModel(
-    private val api: QuoteQuestApi,
-    private val localStore: LocalStore,
-) : ViewModel() {
-
+class LoginViewModel(private val localStore: LocalStore, private val api: QuoteQuestApi) : ViewModel() {
     private val _state = MutableStateFlow(LoginUiState())
+
     val state: StateFlow<LoginUiState> = _state.asStateFlow()
 
     init {
@@ -38,21 +35,12 @@ class LoginViewModel(
         }
     }
 
-    fun onEmailChange(email: String) {
-        _state.update { it.copy(email = email, emailError = null, formError = null) }
-    }
-
-    fun onPasswordChange(password: String) {
-        _state.update { it.copy(password = password, passwordError = null, formError = null) }
-    }
-
     fun login() {
         val current = _state.value
         if (current.isLoading) return
 
         val emailError = if (current.email.isBlank()) Res.string.error_email_required else null
-        val passwordError =
-            if (current.password.isEmpty()) Res.string.error_password_required else null
+        val passwordError = if (current.password.isEmpty()) Res.string.error_password_required else null
         if (emailError != null || passwordError != null) {
             _state.update { it.copy(emailError = emailError, passwordError = passwordError) }
             return
@@ -70,11 +58,10 @@ class LoginViewModel(
             }
         }
     }
+
+    fun onEmailChange(email: String) = _state.update { it.copy(email = email, emailError = null, formError = null) }
+
+    fun onPasswordChange(password: String) = _state.update { it.copy(password = password, formError = null, passwordError = null) }
 }
 
-private fun Exception.toLoginMessage(): StringResource =
-    if (this is ClientRequestException && response.status == HttpStatusCode.Unauthorized) {
-        Res.string.error_invalid_credentials
-    } else {
-        toMessage()
-    }
+private fun Exception.toLoginMessage(): StringResource = if (this is ClientRequestException && response.status == HttpStatusCode.Unauthorized) Res.string.error_invalid_credentials else toMessage()

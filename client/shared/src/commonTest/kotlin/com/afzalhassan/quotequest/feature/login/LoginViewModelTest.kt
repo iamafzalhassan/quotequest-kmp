@@ -23,34 +23,15 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class LoginViewModelTest {
-
     private val localStore = LocalStore(FakeDataStore())
 
     @BeforeTest
-    fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
-    }
-
-    @AfterTest
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
-
-    @Test
-    fun wrongCredentialsShowInvalidCredentialsMessage() = runTest {
-        val viewModel = LoginViewModel(FakeServer { respondJson("", HttpStatusCode.Unauthorized) }.api, localStore)
-        viewModel.onEmailChange("afzal@mail.com")
-        viewModel.onPasswordChange("wrong")
-
-        viewModel.login()
-
-        assertEquals(Res.string.error_invalid_credentials, viewModel.state.first { !it.isLoading }.formError)
-    }
+    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
     @Test
     fun successfulLoginSavesTokenAndTrimsEmail() = runTest {
         val server = FakeServer { respondJson("""{"token":"abc"}""") }
-        val viewModel = LoginViewModel(server.api, localStore)
+        val viewModel = LoginViewModel(localStore, server.api)
         viewModel.onEmailChange("  afzal@mail.com ")
         viewModel.onPasswordChange("secret")
 
@@ -58,5 +39,19 @@ class LoginViewModelTest {
 
         assertEquals("abc", localStore.token.first { it != null })
         assertContains((server.requests.single().body as TextContent).text, "\"email\":\"afzal@mail.com\"")
+    }
+
+    @AfterTest
+    fun tearDown() = Dispatchers.resetMain()
+
+    @Test
+    fun wrongCredentialsShowInvalidCredentialsMessage() = runTest {
+        val viewModel = LoginViewModel(localStore, FakeServer { respondJson("", HttpStatusCode.Unauthorized) }.api)
+        viewModel.onEmailChange("afzal@mail.com")
+        viewModel.onPasswordChange("wrong")
+
+        viewModel.login()
+
+        assertEquals(Res.string.error_invalid_credentials, viewModel.state.first { !it.isLoading }.formError)
     }
 }

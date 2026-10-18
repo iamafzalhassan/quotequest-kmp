@@ -53,21 +53,11 @@ import quotequest.shared.generated.resources.login_title
 @Composable
 fun LoginScreen(viewModel: LoginViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LoginContent(
-        state = state,
-        onEmailChange = viewModel::onEmailChange,
-        onPasswordChange = viewModel::onPasswordChange,
-        onLogin = viewModel::login,
-    )
+    LoginContent(onEmailChange = viewModel::onEmailChange, onLogin = viewModel::login, onPasswordChange = viewModel::onPasswordChange, state = state)
 }
 
 @Composable
-private fun LoginContent(
-    state: LoginUiState,
-    onEmailChange: (String) -> Unit,
-    onPasswordChange: (String) -> Unit,
-    onLogin: () -> Unit,
-) {
+private fun LoginContent(onLogin: () -> Unit, onEmailChange: (String) -> Unit, onPasswordChange: (String) -> Unit, state: LoginUiState) {
     val focusManager = LocalFocusManager.current
     var isPasswordVisible by rememberSaveable { mutableStateOf(false) }
     val submit = {
@@ -76,70 +66,38 @@ private fun LoginContent(
     }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .pointerInput(Unit) { detectTapGestures(onTap = { focusManager.clearFocus() }) }
-            .safeDrawingPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(AppSpacing.screenPadding),
-        verticalArrangement = Arrangement.Center,
+        modifier = Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures(onTap = { focusManager.clearFocus() }) }.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(AppSpacing.screenPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
-        Column(
-            modifier = Modifier.widthIn(max = AppSpacing.contentMaxWidth).fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
-        ) {
+        Column(modifier = Modifier.widthIn(max = AppSpacing.contentMaxWidth).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
             Text(stringResource(Res.string.login_title), style = AppTheme.textStyles.display)
-            Text(
-                text = stringResource(Res.string.login_subtitle),
-                style = AppTheme.textStyles.label,
-                modifier = Modifier.padding(bottom = AppSpacing.lg),
-            )
+            Text(modifier = Modifier.padding(bottom = AppSpacing.lg), style = AppTheme.textStyles.label, text = stringResource(Res.string.login_subtitle))
             AppTextField(
-                value = state.email,
-                onValueChange = onEmailChange,
-                label = stringResource(Res.string.login_email_label),
-                hint = stringResource(Res.string.login_email_hint),
-                error = state.emailError?.let { stringResource(it) },
-                enabled = !state.isLoading,
                 contentType = ContentType.Username,
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.None,
-                    autoCorrectEnabled = false,
-                    keyboardType = KeyboardType.Email,
-                    imeAction = ImeAction.Next,
-                ),
+                enabled = !state.isLoading,
+                error = state.emailError?.let { stringResource(it) },
+                hint = stringResource(Res.string.login_email_hint),
+                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, capitalization = KeyboardCapitalization.None, imeAction = ImeAction.Next, keyboardType = KeyboardType.Email),
+                label = stringResource(Res.string.login_email_label),
+                onValueChange = onEmailChange,
+                value = state.email,
             )
             AppTextField(
-                value = state.password,
-                onValueChange = onPasswordChange,
-                label = stringResource(Res.string.login_password_label),
-                hint = stringResource(Res.string.login_password_hint),
-                error = state.passwordError?.let { stringResource(it) },
-                enabled = !state.isLoading,
                 contentType = ContentType.Password,
-                keyboardOptions = KeyboardOptions(
-                    autoCorrectEnabled = false,
-                    keyboardType = KeyboardType.Password,
-                    imeAction = ImeAction.Done,
-                ),
+                enabled = !state.isLoading,
+                error = state.passwordError?.let { stringResource(it) },
+                hint = stringResource(Res.string.login_password_hint),
                 keyboardActions = KeyboardActions(onDone = { submit() }),
+                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Done, keyboardType = KeyboardType.Password),
+                label = stringResource(Res.string.login_password_label),
+                onValueChange = onPasswordChange,
+                trailing = { TextButton(onClick = { isPasswordVisible = !isPasswordVisible }) { Text(stringResource(if (isPasswordVisible) Res.string.login_password_hide else Res.string.login_password_show)) } },
+                value = state.password,
                 visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                trailing = {
-                    TextButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
-                        Text(
-                            stringResource(if (isPasswordVisible) Res.string.login_password_hide else Res.string.login_password_show),
-                        )
-                    }
-                },
             )
             state.formError?.let { InlineError(stringResource(it)) }
-            PrimaryButton(
-                text = stringResource(Res.string.login_button),
-                onClick = submit,
-                isLoading = state.isLoading,
-                modifier = Modifier.fillMaxWidth().padding(top = AppSpacing.sm),
-            )
+            PrimaryButton(modifier = Modifier.fillMaxWidth().padding(top = AppSpacing.sm), isLoading = state.isLoading, onClick = submit, text = stringResource(Res.string.login_button))
         }
     }
 }

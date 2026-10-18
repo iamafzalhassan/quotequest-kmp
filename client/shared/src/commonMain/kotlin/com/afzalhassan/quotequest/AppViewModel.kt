@@ -11,6 +11,5 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 
 class AppViewModel(localStore: LocalStore) : ViewModel() {
-
     val isLoggedIn: StateFlow<Boolean?> = localStore.token.map { it != null }.onStart { delay(splashMinMillis) }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 }

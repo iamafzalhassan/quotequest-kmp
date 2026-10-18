@@ -16,13 +16,7 @@ import quotequest.shared.generated.resources.app_name
 import quotequest.shared.generated.resources.splash_tagline
 
 @Composable
-fun SplashScreen() {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(AppSpacing.screenPadding),
-        verticalArrangement = Arrangement.spacedBy(AppSpacing.lg, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(stringResource(Res.string.app_name), style = AppTheme.textStyles.display)
-        Text(stringResource(Res.string.splash_tagline), style = AppTheme.textStyles.quote)
-    }
+fun SplashScreen() = Column(modifier = Modifier.fillMaxSize().padding(AppSpacing.screenPadding), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(AppSpacing.lg, Alignment.CenterVertically)) {
+    Text(stringResource(Res.string.app_name), style = AppTheme.textStyles.display)
+    Text(stringResource(Res.string.splash_tagline), style = AppTheme.textStyles.quote)
 }

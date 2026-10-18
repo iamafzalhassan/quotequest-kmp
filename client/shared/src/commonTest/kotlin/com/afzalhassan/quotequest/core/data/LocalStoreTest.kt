@@ -6,7 +6,6 @@ import kotlin.test.Test
 import kotlin.test.assertFalse
 
 class LocalStoreTest {
-
     private val localStore = LocalStore(FakeDataStore())
 
     @Test

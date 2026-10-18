@@ -19,25 +19,19 @@ import kotlinx.coroutines.launch
 import quotequest.shared.generated.resources.Res
 import quotequest.shared.generated.resources.quiz_no_questions
 
-class QuizViewModel(
-    private val api: QuoteQuestApi,
-    localStore: LocalStore,
-) : ViewModel() {
+class QuizViewModel(localStore: LocalStore, private val api: QuoteQuestApi) : ViewModel() {
+    private val restarts = MutableStateFlow(0)
 
     private val _state = MutableStateFlow<QuizUiState>(QuizUiState.Loading)
+
     val state: StateFlow<QuizUiState> = _state.asStateFlow()
 
-    private val restarts = MutableStateFlow(0)
     private var answerJob: Job? = null
 
     init {
         viewModelScope.launch {
             combine(localStore.quizMode, restarts) { mode, _ -> mode }.collectLatest { mode -> load(mode) }
         }
-    }
-
-    fun restart() {
-        restarts.update { it + 1 }
     }
 
     fun answer(answer: Answer) {
@@ -48,14 +42,8 @@ class QuizViewModel(
         updatePlaying { it.copy(pendingAnswer = answer, error = null) }
         answerJob = viewModelScope.launch {
             try {
-                val result = api.answer(AnswerRequest(quoteId, answer.author, answer.answeredYes))
-                updatePlaying {
-                    it.copy(
-                        pendingAnswer = null,
-                        feedback = result,
-                        score = if (result.correct) it.score + 1 else it.score,
-                    )
-                }
+                val result = api.answer(AnswerRequest(answeredYes = answer.answeredYes, quoteId = quoteId, author = answer.author))
+                updatePlaying { it.copy(score = if (result.correct) it.score + 1 else it.score, pendingAnswer = null, feedback = result) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -64,19 +52,15 @@ class QuizViewModel(
         }
     }
 
-    fun next() {
-        updatePlaying { playing ->
-            when {
-                playing.feedback == null -> playing
-                playing.index + 1 < playing.questions.size -> playing.copy(
-                    index = playing.index + 1,
-                    feedback = null
-                )
-
-                else -> QuizUiState.Finished(playing.score, playing.questions.size)
-            }
+    fun next() = updatePlaying { playing ->
+        when {
+            playing.feedback == null -> playing
+            playing.index + 1 < playing.questions.size -> playing.copy(index = playing.index + 1, feedback = null)
+            else -> QuizUiState.Finished(playing.score, playing.questions.size)
         }
     }
+
+    fun restart() = restarts.update { it + 1 }
 
     private suspend fun load(mode: QuizMode) {
         answerJob?.cancel()
@@ -86,7 +70,7 @@ class QuizViewModel(
             _state.value = if (questions.isEmpty()) {
                 QuizUiState.Error(Res.string.quiz_no_questions)
             } else {
-                QuizUiState.Playing(mode, questions)
+                QuizUiState.Playing(questions = questions, mode = mode)
             }
         } catch (e: CancellationException) {
             throw e
@@ -95,7 +79,5 @@ class QuizViewModel(
         }
     }
 
-    private fun updatePlaying(transform: (QuizUiState.Playing) -> QuizUiState) {
-        _state.update { if (it is QuizUiState.Playing) transform(it) else it }
-    }
+    private fun updatePlaying(transform: (QuizUiState.Playing) -> QuizUiState) = _state.update { if (it is QuizUiState.Playing) transform(it) else it }
 }

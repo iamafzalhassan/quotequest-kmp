@@ -7,9 +7,16 @@ import org.springframework.web.server.ResponseStatusException
 import kotlin.random.Random
 
 @Service
-class QuizService(
-    private val quoteRepository: QuoteRepository,
-) {
+class QuizService(private val quoteRepository: QuoteRepository) {
+    companion object {
+        const val QUESTIONS_PER_SESSION = 10
+    }
+
+    fun checkAnswer(request: AnswerRequest): AnswerResponse {
+        val quote = quoteRepository.findByIdOrNull(request.quoteId) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Quote not found")
+        val correct = (request.author == quote.author) == request.answeredYes
+        return AnswerResponse(correct, quote.author)
+    }
 
     fun createQuiz(mode: QuizMode): List<QuestionResponse> {
         val quotes = quoteRepository.findAll()
@@ -23,15 +30,5 @@ class QuizService(
             }
             QuestionResponse(quote.id!!, quote.text, authors)
         }
-    }
-
-    fun checkAnswer(request: AnswerRequest): AnswerResponse {
-        val quote = quoteRepository.findByIdOrNull(request.quoteId) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Quote not found")
-        val correct = (request.author == quote.author) == request.answeredYes
-        return AnswerResponse(correct, quote.author)
-    }
-
-    companion object {
-        const val QUESTIONS_PER_SESSION = 10
     }
 }

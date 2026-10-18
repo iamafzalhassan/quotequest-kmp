@@ -31,34 +31,23 @@ fun SettingsScreen(viewModel: SettingsViewModel = koinViewModel()) {
 }
 
 @Composable
-private fun SettingsContent(mode: QuizMode, onModeSelected: (QuizMode) -> Unit) {
-    TabPage(title = stringResource(Res.string.tab_settings)) {
-        AppCard {
-            Text(stringResource(Res.string.settings_mode_title), style = AppTheme.textStyles.sectionHeading)
-            ChoiceRow(
-                options = QuizMode.entries,
-                selected = mode,
-                onSelect = onModeSelected,
-                label = { stringResource(it.label) },
-            )
-            Text(stringResource(mode.description), style = AppTheme.textStyles.label)
-        }
-        Text(
-            text = stringResource(Res.string.settings_mode_restart_note),
-            style = AppTheme.textStyles.label,
-            modifier = Modifier.padding(horizontal = AppSpacing.xs),
-        )
+private fun SettingsContent(onModeSelected: (QuizMode) -> Unit, mode: QuizMode) = TabPage(title = stringResource(Res.string.tab_settings)) {
+    AppCard {
+        Text(stringResource(Res.string.settings_mode_title), style = AppTheme.textStyles.sectionHeading)
+        ChoiceRow(label = { stringResource(it.label) }, onSelect = onModeSelected, options = QuizMode.entries, selected = mode)
+        Text(stringResource(mode.description), style = AppTheme.textStyles.label)
     }
+    Text(modifier = Modifier.padding(horizontal = AppSpacing.xs), style = AppTheme.textStyles.label, text = stringResource(Res.string.settings_mode_restart_note))
 }
-
-private val QuizMode.label: StringResource
-    get() = when (this) {
-        QuizMode.BINARY -> Res.string.mode_binary
-        QuizMode.MULTIPLE -> Res.string.mode_multiple
-    }
 
 private val QuizMode.description: StringResource
     get() = when (this) {
         QuizMode.BINARY -> Res.string.mode_binary_description
         QuizMode.MULTIPLE -> Res.string.mode_multiple_description
+    }
+
+private val QuizMode.label: StringResource
+    get() = when (this) {
+        QuizMode.BINARY -> Res.string.mode_binary
+        QuizMode.MULTIPLE -> Res.string.mode_multiple
     }

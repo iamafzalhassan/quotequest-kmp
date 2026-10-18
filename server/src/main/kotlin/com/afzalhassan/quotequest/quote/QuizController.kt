@@ -10,13 +10,10 @@ import org.springframework.web.bind.annotation.RestController
 
 @RestController
 @RequestMapping("/api/quiz")
-class QuizController(
-    private val quizService: QuizService,
-) {
+class QuizController(private val quizService: QuizService) {
+    @PostMapping("/answer")
+    fun answer(@Valid @RequestBody request: AnswerRequest) = quizService.checkAnswer(request)
 
     @GetMapping
     fun quiz(@RequestParam(defaultValue = "BINARY") mode: QuizMode) = quizService.createQuiz(mode)
-
-    @PostMapping("/answer")
-    fun answer(@Valid @RequestBody request: AnswerRequest) = quizService.checkAnswer(request)
 }

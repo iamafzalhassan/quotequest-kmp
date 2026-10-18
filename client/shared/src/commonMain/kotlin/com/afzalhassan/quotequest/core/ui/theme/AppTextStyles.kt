@@ -10,29 +10,16 @@ import androidx.compose.ui.unit.sp
 
 @Immutable
 class AppTextStyles(private val fontFamily: FontFamily) {
-    val display = style(size = 32, weight = FontWeight.Bold, color = AppColors.primary, height = 1.2f)
-    val screenTitle = style(size = 20, weight = FontWeight.Bold, color = AppColors.textPrimary, height = 1.2f)
-    val sectionHeading = style(size = 17, weight = FontWeight.SemiBold, color = AppColors.textPrimary, height = 1.2f)
-    val body = style(size = 15, weight = FontWeight.Normal, color = AppColors.textPrimary, height = 1.4f)
-    val label = style(size = 14, weight = FontWeight.Normal, color = AppColors.textSecondary, height = 1.3f)
-    val button = style(size = 16, weight = FontWeight.SemiBold, color = AppColors.primaryOn, height = 1.2f)
-    val fieldLabel = style(size = 12, weight = FontWeight.Medium, color = AppColors.textSecondary, height = 1.3f)
-    val fieldValue = style(size = 16, weight = FontWeight.Normal, color = AppColors.textPrimary, height = 1.3f)
-    val errorHint = style(size = 12, weight = FontWeight.Medium, color = AppColors.validationError, height = 1.3f)
+    val body = style(color = AppColors.textPrimary, height = 1.4f, size = 15, weight = FontWeight.Normal)
+    val button = style(color = AppColors.primaryOn, height = 1.2f, size = 16, weight = FontWeight.SemiBold)
+    val display = style(color = AppColors.primary, height = 1.2f, size = 32, weight = FontWeight.Bold)
+    val errorHint = style(color = AppColors.validationError, height = 1.3f, size = 12, weight = FontWeight.Medium)
+    val fieldLabel = style(color = AppColors.textSecondary, height = 1.3f, size = 12, weight = FontWeight.Medium)
+    val fieldValue = style(color = AppColors.textPrimary, height = 1.3f, size = 16, weight = FontWeight.Normal)
+    val label = style(color = AppColors.textSecondary, height = 1.3f, size = 14, weight = FontWeight.Normal)
+    val quote = TextStyle(color = AppColors.textPrimary, fontFamily = FontFamily.Serif, fontSize = 22.sp, fontStyle = FontStyle.Italic, lineHeight = 31.sp)
+    val screenTitle = style(color = AppColors.textPrimary, height = 1.2f, size = 20, weight = FontWeight.Bold)
+    val sectionHeading = style(color = AppColors.textPrimary, height = 1.2f, size = 17, weight = FontWeight.SemiBold)
 
-    val quote = TextStyle(
-        color = AppColors.textPrimary,
-        fontFamily = FontFamily.Serif,
-        fontStyle = FontStyle.Italic,
-        fontSize = 22.sp,
-        lineHeight = 31.sp,
-    )
-
-    private fun style(size: Int, weight: FontWeight, color: Color, height: Float) = TextStyle(
-        color = color,
-        fontFamily = fontFamily,
-        fontSize = size.sp,
-        fontWeight = weight,
-        lineHeight = (size * height).sp,
-    )
+    private fun style(size: Int, weight: FontWeight, color: Color, height: Float) = TextStyle(color = color, fontFamily = fontFamily, fontSize = size.sp, fontWeight = weight, lineHeight = (size * height).sp)
 }

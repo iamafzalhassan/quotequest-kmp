@@ -33,18 +33,18 @@ import com.afzalhassan.quotequest.core.ui.theme.AppTheme
 
 @Composable
 fun AppTextField(
+    hint: String,
+    label: String,
     value: String,
     onValueChange: (String) -> Unit,
-    label: String,
-    hint: String,
     modifier: Modifier = Modifier,
-    error: String? = null,
     enabled: Boolean = true,
-    contentType: ContentType? = null,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
+    error: String? = null,
     trailing: (@Composable () -> Unit)? = null,
+    contentType: ContentType? = null,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
@@ -57,59 +57,46 @@ fun AppTextField(
 
     Column(modifier) {
         BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
             modifier = Modifier
                 .fillMaxWidth()
                 .semantics {
                     if (error != null) error(error)
                     if (contentType != null) this.contentType = contentType
                 },
-            enabled = enabled,
-            textStyle = AppTheme.textStyles.fieldValue,
-            keyboardOptions = keyboardOptions,
-            keyboardActions = keyboardActions,
-            singleLine = true,
-            visualTransformation = visualTransformation,
-            interactionSource = interactionSource,
             cursorBrush = SolidColor(AppColors.primary),
-            decorationBox = { innerTextField ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = AppSpacing.controlHeight)
-                        .background(AppColors.surfaceField, shape)
-                        .border(AppSpacing.hairline, borderColor, shape)
-                        .padding(start = AppSpacing.md, end = if (trailing == null) AppSpacing.md else AppSpacing.xs),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f).padding(vertical = AppSpacing.sm)) {
-                        Text(
-                            text = label,
-                            style = AppTheme.textStyles.fieldLabel.copy(
-                                color = if (isFocused) AppColors.primary else AppColors.textSecondary,
-                            ),
-                        )
-                        Box {
-                            if (value.isEmpty()) {
-                                Text(
-                                    hint,
-                                    style = AppTheme.textStyles.fieldValue.copy(color = AppColors.textDisabled)
-                                )
-                            }
-                            innerTextField()
+            enabled = enabled,
+            interactionSource = interactionSource,
+            keyboardActions = keyboardActions,
+            keyboardOptions = keyboardOptions,
+            onValueChange = onValueChange,
+            singleLine = true,
+            textStyle = AppTheme.textStyles.fieldValue,
+            value = value,
+            visualTransformation = visualTransformation,
+        ) { innerTextField ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = AppSpacing.controlHeight)
+                    .background(AppColors.surfaceField, shape)
+                    .border(AppSpacing.hairline, borderColor, shape)
+                    .padding(end = if (trailing == null) AppSpacing.md else AppSpacing.xs, start = AppSpacing.md),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f).padding(vertical = AppSpacing.sm)) {
+                    Text(style = AppTheme.textStyles.fieldLabel.copy(color = if (isFocused) AppColors.primary else AppColors.textSecondary), text = label)
+                    Box {
+                        if (value.isEmpty()) {
+                            Text(hint, style = AppTheme.textStyles.fieldValue.copy(color = AppColors.textDisabled))
                         }
+                        innerTextField()
                     }
-                    trailing?.invoke()
                 }
-            },
-        )
+                trailing?.invoke()
+            }
+        }
         if (error != null) {
-            Text(
-                text = error,
-                style = AppTheme.textStyles.errorHint,
-                modifier = Modifier.padding(start = AppSpacing.md, top = AppSpacing.xs),
-            )
+            Text(modifier = Modifier.padding(start = AppSpacing.md, top = AppSpacing.xs), style = AppTheme.textStyles.errorHint, text = error)
         }
     }
 }

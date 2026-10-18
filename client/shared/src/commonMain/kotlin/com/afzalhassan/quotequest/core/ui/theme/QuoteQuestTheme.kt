@@ -22,48 +22,45 @@ import quotequest.shared.generated.resources.inter_regular
 import quotequest.shared.generated.resources.inter_semibold
 
 private val ColorScheme = lightColorScheme(
-    primary = AppColors.primary,
-    onPrimary = AppColors.primaryOn,
-    secondaryContainer = AppColors.surfaceField,
-    onSecondaryContainer = AppColors.primary,
     background = AppColors.surfaceBase,
+    error = AppColors.danger,
     onBackground = AppColors.textPrimary,
-    surface = AppColors.surfaceBase,
+    onPrimary = AppColors.primaryOn,
+    onSecondaryContainer = AppColors.primary,
     onSurface = AppColors.textPrimary,
     onSurfaceVariant = AppColors.textSecondary,
-    surfaceContainer = AppColors.surfaceCard,
-    surfaceContainerHigh = AppColors.surfaceCard,
-    error = AppColors.danger,
     outline = AppColors.divider,
     outlineVariant = AppColors.divider,
+    primary = AppColors.primary,
+    secondaryContainer = AppColors.surfaceField,
+    surface = AppColors.surfaceBase,
+    surfaceContainer = AppColors.surfaceCard,
+    surfaceContainerHigh = AppColors.surfaceCard,
 )
 
-private val LocalAppTextStyles = staticCompositionLocalOf<AppTextStyles> {
-    error("AppTextStyles are provided by QuoteQuestTheme")
-}
+private val LocalAppTextStyles = staticCompositionLocalOf<AppTextStyles> { error("AppTextStyles are provided by QuoteQuestTheme") }
 
 @Composable
 fun QuoteQuestTheme(content: @Composable () -> Unit) {
-    val inter = FontFamily(
-        Font(Res.font.inter_regular, FontWeight.Normal),
-        Font(Res.font.inter_medium, FontWeight.Medium),
-        Font(Res.font.inter_semibold, FontWeight.SemiBold),
-        Font(Res.font.inter_bold, FontWeight.Bold),
-    )
+    val inter = FontFamily(Font(Res.font.inter_regular, FontWeight.Normal), Font(Res.font.inter_medium, FontWeight.Medium), Font(Res.font.inter_semibold, FontWeight.SemiBold), Font(Res.font.inter_bold, FontWeight.Bold))
     val textStyles = remember(inter) { AppTextStyles(inter) }
     val typography = remember(textStyles) { textStyles.toTypography() }
-    val selectionColors = TextSelectionColors(
-        handleColor = AppColors.primary,
-        backgroundColor = AppColors.primary.copy(alpha = 0.24f),
-    )
+    val selectionColors = TextSelectionColors(backgroundColor = AppColors.primary.copy(alpha = 0.24f), handleColor = AppColors.primary)
 
-    CompositionLocalProvider(
-        LocalAppTextStyles provides textStyles,
-        LocalTextSelectionColors provides selectionColors,
-    ) {
-        MaterialTheme(colorScheme = ColorScheme, typography = typography, content = content)
-    }
+    CompositionLocalProvider(LocalAppTextStyles provides textStyles, LocalTextSelectionColors provides selectionColors) { MaterialTheme(colorScheme = ColorScheme, typography = typography, content = content) }
 }
+
+private fun AppTextStyles.toTypography() = Typography(
+    bodyLarge = body.withoutColor(),
+    bodyMedium = body.withoutColor(),
+    headlineSmall = screenTitle.withoutColor(),
+    labelLarge = button.withoutColor(),
+    labelMedium = fieldLabel.withoutColor(),
+    titleLarge = screenTitle.withoutColor(),
+    titleMedium = sectionHeading.withoutColor(),
+)
+
+private fun TextStyle.withoutColor() = copy(color = Color.Unspecified)
 
 object AppTheme {
     val textStyles: AppTextStyles
@@ -71,15 +68,3 @@ object AppTheme {
         @ReadOnlyComposable
         get() = LocalAppTextStyles.current
 }
-
-private fun AppTextStyles.toTypography() = Typography(
-    headlineSmall = screenTitle.withoutColor(),
-    titleLarge = screenTitle.withoutColor(),
-    titleMedium = sectionHeading.withoutColor(),
-    bodyLarge = body.withoutColor(),
-    bodyMedium = body.withoutColor(),
-    labelLarge = button.withoutColor(),
-    labelMedium = fieldLabel.withoutColor(),
-)
-
-private fun TextStyle.withoutColor() = copy(color = Color.Unspecified)

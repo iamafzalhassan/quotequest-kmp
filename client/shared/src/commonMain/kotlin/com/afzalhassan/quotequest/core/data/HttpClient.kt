@@ -18,23 +18,11 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 
-internal fun createHttpClient(
-    serverUrl: String,
-    localStore: LocalStore,
-    isLoggingEnabled: Boolean,
-) = HttpClient {
+internal fun createHttpClient(serverUrl: String, localStore: LocalStore, isLoggingEnabled: Boolean) = HttpClient {
     expectSuccess = true
-    install(HttpTimeout) {
-        requestTimeoutMillis = 10_000
-    }
-    install(ContentNegotiation) {
-        json(Json { ignoreUnknownKeys = true })
-    }
-    install(createClientPlugin("BearerToken") {
-        onRequest { request, _ ->
-            localStore.token.first()?.let { request.bearerAuth(it) }
-        }
-    })
+    install(HttpTimeout) { requestTimeoutMillis = 10_000 }
+    install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
+    install(createClientPlugin("BearerToken") { onRequest { request, _ -> localStore.token.first()?.let { request.bearerAuth(it) } } })
     HttpResponseValidator {
         handleResponseExceptionWithRequest { cause, _ ->
             if ((cause as? ClientRequestException)?.response?.status == HttpStatusCode.Unauthorized) {
@@ -51,7 +39,5 @@ internal fun createHttpClient(
             filter { !it.url.encodedPath.endsWith("/auth/login") }
         }
     }
-    defaultRequest {
-        url(serverUrl)
-    }
+    defaultRequest { url(serverUrl) }
 }

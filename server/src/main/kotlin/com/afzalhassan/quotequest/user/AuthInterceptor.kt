@@ -14,10 +14,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 const val AUTH_TOKEN = "authToken"
 
 @Component
-class AuthInterceptor(
-    private val authTokenRepository: AuthTokenRepository,
-) : HandlerInterceptor {
-
+class AuthInterceptor(private val authTokenRepository: AuthTokenRepository) : HandlerInterceptor {
     override fun preHandle(request: HttpServletRequest, response: HttpServletResponse, handler: Any): Boolean {
         val token = request.getHeader("Authorization")?.removePrefix("Bearer ")
         val authToken = token?.let { authTokenRepository.findByIdOrNull(it) } ?: throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Not logged in")
@@ -27,13 +24,8 @@ class AuthInterceptor(
 }
 
 @Configuration
-class WebConfig(
-    private val authInterceptor: AuthInterceptor,
-) : WebMvcConfigurer {
-
+class WebConfig(private val authInterceptor: AuthInterceptor) : WebMvcConfigurer {
     override fun addInterceptors(registry: InterceptorRegistry) {
-        registry.addInterceptor(authInterceptor)
-            .addPathPatterns("/api/**")
-            .excludePathPatterns("/api/auth/login")
+        registry.addInterceptor(authInterceptor).addPathPatterns("/api/**").excludePathPatterns("/api/auth/login")
     }
 }

@@ -24,38 +24,19 @@ fun TabPage(
     title: String,
     modifier: Modifier = Modifier,
     isLoading: Boolean = false,
-    error: StringResource? = null,
     onRetry: () -> Unit = {},
     errorActions: @Composable ColumnScope.() -> Unit = {},
+    error: StringResource? = null,
     content: @Composable ColumnScope.() -> Unit,
-) {
-    Box(modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(AppSpacing.screenPadding),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Column(
-                modifier = Modifier.widthIn(max = AppSpacing.contentMaxWidth).fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.lg),
-            ) {
-                Text(title, style = AppTheme.textStyles.screenTitle)
-                if (!isLoading && error == null) content()
-            }
+) = Box(modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(AppSpacing.screenPadding), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(modifier = Modifier.widthIn(max = AppSpacing.contentMaxWidth).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AppSpacing.lg)) {
+            Text(title, style = AppTheme.textStyles.screenTitle)
+            if (!isLoading && error == null) content()
         }
-        when {
-            isLoading -> ActivityIndicator(Modifier.align(Alignment.Center).size(AppSpacing.progressIndicatorLarge))
-            error != null -> ErrorState(
-                message = error,
-                onRetry = onRetry,
-                actions = errorActions,
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .widthIn(max = AppSpacing.contentMaxWidth)
-                    .padding(AppSpacing.screenPadding),
-            )
-        }
+    }
+    when {
+        isLoading -> ActivityIndicator(Modifier.align(Alignment.Center).size(AppSpacing.progressIndicatorLarge))
+        error != null -> ErrorState(modifier = Modifier.align(Alignment.Center).widthIn(max = AppSpacing.contentMaxWidth).padding(AppSpacing.screenPadding), actions = errorActions, message = error, onRetry = onRetry)
     }
 }

@@ -11,9 +11,15 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import okio.Path.Companion.toPath
 
-class LocalStore(private val dataStore: DataStore<Preferences>) {
+internal const val DATA_STORE_FILE = "quotequest.preferences_pb"
 
-    val token: Flow<String?> = dataStore.data.map { it[TOKEN] }.distinctUntilChanged()
+class LocalStore(private val dataStore: DataStore<Preferences>) {
+    private companion object {
+        val SESSION_EXPIRED = booleanPreferencesKey("session_expired")
+
+        val QUIZ_MODE = stringPreferencesKey("quiz_mode")
+        val TOKEN = stringPreferencesKey("token")
+    }
 
     val isSessionExpired: Flow<Boolean> = dataStore.data.map { it[SESSION_EXPIRED] == true }.distinctUntilChanged()
 
@@ -22,12 +28,7 @@ class LocalStore(private val dataStore: DataStore<Preferences>) {
         QuizMode.entries.find { it.name == stored } ?: QuizMode.BINARY
     }.distinctUntilChanged()
 
-    suspend fun saveToken(token: String) {
-        dataStore.edit {
-            it[TOKEN] = token
-            it.remove(SESSION_EXPIRED)
-        }
-    }
+    val token: Flow<String?> = dataStore.data.map { it[TOKEN] }.distinctUntilChanged()
 
     suspend fun clearToken() {
         dataStore.edit {
@@ -49,13 +50,12 @@ class LocalStore(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[QUIZ_MODE] = mode.name }
     }
 
-    private companion object {
-        val TOKEN = stringPreferencesKey("token")
-        val QUIZ_MODE = stringPreferencesKey("quiz_mode")
-        val SESSION_EXPIRED = booleanPreferencesKey("session_expired")
+    suspend fun saveToken(token: String) {
+        dataStore.edit {
+            it[TOKEN] = token
+            it.remove(SESSION_EXPIRED)
+        }
     }
 }
-
-internal const val DATA_STORE_FILE = "quotequest.preferences_pb"
 
 internal fun createDataStore(path: String): DataStore<Preferences> = PreferenceDataStoreFactory.createWithPath(produceFile = { path.toPath() })

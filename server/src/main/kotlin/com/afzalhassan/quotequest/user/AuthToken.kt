@@ -8,11 +8,10 @@ import java.util.UUID
 
 @Entity
 class AuthToken(
-    @ManyToOne(optional = false)
-    val user: User,
-
     @Id
     val token: String = UUID.randomUUID().toString(),
+    @ManyToOne(optional = false)
+    val user: User,
 )
 
 interface AuthTokenRepository : JpaRepository<AuthToken, String>

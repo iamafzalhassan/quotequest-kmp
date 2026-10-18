@@ -25,19 +25,10 @@ import com.afzalhassan.quotequest.core.ui.theme.AppSpacing
 import com.afzalhassan.quotequest.core.ui.theme.AppTheme
 
 @Composable
-fun <T> ChoiceRow(
-    options: List<T>,
-    selected: T,
-    onSelect: (T) -> Unit,
-    label: @Composable (T) -> String,
-    modifier: Modifier = Modifier,
-) {
+fun <T> ChoiceRow(options: List<T>, onSelect: (T) -> Unit, label: @Composable (T) -> String, selected: T, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(AppSpacing.radiusButton)
 
-    Row(
-        modifier = modifier.fillMaxWidth().selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
-    ) {
+    Row(modifier = modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
         options.forEach { option ->
             val isSelected = option == selected
             val background by animateColorAsState(if (isSelected) AppColors.primary else AppColors.surfaceCard, label = "choiceBackground")
@@ -50,17 +41,10 @@ fun <T> ChoiceRow(
                     .clip(shape)
                     .background(background, shape)
                     .border(AppSpacing.hairline, if (isSelected) AppColors.primary else AppColors.divider, shape)
-                    .selectable(selected = isSelected, onClick = { onSelect(option) }, role = Role.RadioButton)
+                    .selectable(onClick = { onSelect(option) }, role = Role.RadioButton, selected = isSelected)
                     .padding(horizontal = AppSpacing.sm),
                 contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = label(option),
-                    style = AppTheme.textStyles.button.copy(color = content),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            ) { Text(maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTheme.textStyles.button.copy(color = content), text = label(option)) }
         }
     }
 }

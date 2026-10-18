@@ -15,16 +15,7 @@ fun main() {
     initKoin(serverUrl = System.getProperty("quotequest.serverUrl") ?: "http://localhost:8080")
     val screen = GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds
     application {
-        Window(
-            onCloseRequest = ::exitApplication,
-            title = "QuoteQuest",
-            icon = appIcon(),
-            state = rememberWindowState(
-                position = WindowPosition(Alignment.Center),
-                width = 400.dp,
-                height = minOf(800, screen.height).dp,
-            ),
-        ) {
+        Window(icon = appIcon(), onCloseRequest = ::exitApplication, state = rememberWindowState(height = minOf(800, screen.height).dp, position = WindowPosition(Alignment.Center), width = 400.dp), title = "QuoteQuest") {
             LaunchedEffect(Unit) { window.minimumSize = Dimension(360, 480) }
             App()
         }

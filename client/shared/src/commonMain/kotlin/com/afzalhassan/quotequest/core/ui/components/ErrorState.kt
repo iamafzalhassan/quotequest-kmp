@@ -16,20 +16,8 @@ import quotequest.shared.generated.resources.Res
 import quotequest.shared.generated.resources.action_retry
 
 @Composable
-fun ErrorState(
-    message: StringResource,
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier,
-    actions: @Composable ColumnScope.() -> Unit = {},
-) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AppSpacing.lg)) {
-        Text(
-            text = stringResource(message),
-            style = AppTheme.textStyles.body,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        SecondaryButton(text = stringResource(Res.string.action_retry), onClick = onRetry, modifier = Modifier.fillMaxWidth())
-        actions()
-    }
+fun ErrorState(onRetry: () -> Unit, message: StringResource, modifier: Modifier = Modifier, actions: @Composable ColumnScope.() -> Unit = {}) = Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AppSpacing.lg)) {
+    Text(modifier = Modifier.fillMaxWidth(), style = AppTheme.textStyles.body, text = stringResource(message), textAlign = TextAlign.Center)
+    SecondaryButton(modifier = Modifier.fillMaxWidth(), onClick = onRetry, text = stringResource(Res.string.action_retry))
+    actions()
 }

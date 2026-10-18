@@ -9,22 +9,12 @@ import java.io.File
 
 fun initKoin(serverUrl: String) {
     startKoin {
-        modules(appModule, module {
-            single {
-                createDataStore(
-                    File(
-                        System.getProperty("user.home"),
-                        ".quotequest/$DATA_STORE_FILE"
-                    ).absolutePath
-                )
-            }
-            single {
-                createHttpClient(
-                    serverUrl,
-                    get(),
-                    isLoggingEnabled = System.getProperty("quotequest.httpLogs") == "true",
-                )
-            }
-        })
+        modules(
+            appModule,
+            module {
+                single { createDataStore(File(System.getProperty("user.home"), ".quotequest/$DATA_STORE_FILE").absolutePath) }
+                single { createHttpClient(serverUrl, get(), isLoggingEnabled = System.getProperty("quotequest.httpLogs") == "true") }
+            },
+        )
     }
 }

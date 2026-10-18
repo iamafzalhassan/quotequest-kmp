@@ -10,18 +10,15 @@ import org.springframework.data.jpa.repository.JpaRepository
 @Entity
 @Table(name = "users")
 class User(
-    @Column(nullable = false, unique = true)
-    val email: String,
-
-    @Column(nullable = false)
-    val passwordHash: String,
-
-    @Column(nullable = false)
-    val name: String,
-
     @Id
     @GeneratedValue
     var id: Long? = null,
+    @Column(nullable = false, unique = true)
+    val email: String,
+    @Column(nullable = false)
+    val name: String,
+    @Column(nullable = false)
+    val passwordHash: String,
 )
 
 interface UserRepository : JpaRepository<User, Long> {

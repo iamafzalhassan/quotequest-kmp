@@ -23,8 +23,6 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class QuizViewModelTest {
-
-    private val localStore = LocalStore(FakeDataStore())
     private val server = FakeServer { request ->
         when (request.url.encodedPath) {
             "/api/quiz" -> respondJson(questionsJson(count = 2))
@@ -32,33 +30,13 @@ class QuizViewModelTest {
         }
     }
 
-    @BeforeTest
-    fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
-    }
-
-    @AfterTest
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
-
-    @Test
-    fun doubleTapSendsOneAnswer() = runTest {
-        val viewModel = QuizViewModel(server.api, localStore)
-        viewModel.awaitPlaying()
-
-        viewModel.answer(Answer("Author", answeredYes = true))
-        viewModel.answer(Answer("Author", answeredYes = true))
-        viewModel.awaitPlaying { it.feedback != null }
-
-        assertEquals(1, server.requestsTo("/api/quiz/answer").size)
-    }
+    private val localStore = LocalStore(FakeDataStore())
 
     @Test
     fun changingModeRestartsQuiz() = runTest {
-        val viewModel = QuizViewModel(server.api, localStore)
+        val viewModel = QuizViewModel(localStore, server.api)
         viewModel.awaitPlaying()
-        viewModel.answer(Answer("Author", answeredYes = true))
+        viewModel.answer(Answer(answeredYes = true, author = "Author"))
         viewModel.awaitPlaying { it.feedback != null }
         viewModel.next()
 
@@ -71,8 +49,34 @@ class QuizViewModelTest {
     }
 
     @Test
+    fun doubleTapSendsOneAnswer() = runTest {
+        val viewModel = QuizViewModel(localStore, server.api)
+        viewModel.awaitPlaying()
+
+        viewModel.answer(Answer(answeredYes = true, author = "Author"))
+        viewModel.answer(Answer(answeredYes = true, author = "Author"))
+        viewModel.awaitPlaying { it.feedback != null }
+
+        assertEquals(1, server.requestsTo("/api/quiz/answer").size)
+    }
+
+    @Test
+    fun okOnLastQuestionFinishesQuiz() = runTest {
+        val viewModel = QuizViewModel(localStore, server.api)
+
+        repeat(2) { question ->
+            viewModel.awaitPlaying { it.index == question && it.feedback == null }
+            viewModel.answer(Answer(answeredYes = true, author = "Author"))
+            viewModel.awaitPlaying { it.feedback != null }
+            viewModel.next()
+        }
+
+        assertEquals(QuizUiState.Finished(score = 2, total = 2), viewModel.state.value)
+    }
+
+    @Test
     fun savingSameModeDoesNotRestartQuiz() = runTest {
-        val viewModel = QuizViewModel(server.api, localStore)
+        val viewModel = QuizViewModel(localStore, server.api)
         viewModel.awaitPlaying()
 
         localStore.saveQuizMode(QuizMode.BINARY)
@@ -80,24 +84,13 @@ class QuizViewModelTest {
         assertEquals(1, server.requestsTo("/api/quiz").size)
     }
 
-    @Test
-    fun okOnLastQuestionFinishesQuiz() = runTest {
-        val viewModel = QuizViewModel(server.api, localStore)
+    @BeforeTest
+    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
-        repeat(2) { question ->
-            viewModel.awaitPlaying { it.index == question && it.feedback == null }
-            viewModel.answer(Answer("Author", answeredYes = true))
-            viewModel.awaitPlaying { it.feedback != null }
-            viewModel.next()
-        }
-
-        assertEquals(QuizUiState.Finished(score = 2, total = 2), viewModel.state.value)
-    }
+    @AfterTest
+    fun tearDown() = Dispatchers.resetMain()
 }
 
-private suspend fun QuizViewModel.awaitPlaying(condition: (QuizUiState.Playing) -> Boolean = { true }) = state.filterIsInstance<QuizUiState.Playing>().first(condition)
+private fun questionsJson(count: Int) = Json.encodeToString(ListSerializer(QuestionResponse.serializer()), List(count) { QuestionResponse(quoteId = it.toLong(), text = "Quote $it", authors = listOf("Author")) })
 
-private fun questionsJson(count: Int) = Json.encodeToString(
-    ListSerializer(QuestionResponse.serializer()),
-    List(count) { QuestionResponse(quoteId = it.toLong(), text = "Quote $it", authors = listOf("Author")) },
-)
+private suspend fun QuizViewModel.awaitPlaying(condition: (QuizUiState.Playing) -> Boolean = { true }) = state.filterIsInstance<QuizUiState.Playing>().first(condition)

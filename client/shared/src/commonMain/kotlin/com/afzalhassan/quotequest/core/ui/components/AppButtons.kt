@@ -16,46 +16,32 @@ import com.afzalhassan.quotequest.core.ui.theme.AppSpacing
 import com.afzalhassan.quotequest.core.ui.theme.AppTheme
 
 @Composable
-fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, isLoading: Boolean = false) {
-    Button(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = AppSpacing.controlHeight),
-        enabled = !isLoading,
-        shape = RoundedCornerShape(AppSpacing.radiusButton),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = AppColors.primary,
-            contentColor = AppColors.primaryOn,
-            disabledContainerColor = AppColors.primary,
-            disabledContentColor = AppColors.primaryOn,
-        ),
-        contentPadding = PaddingValues(horizontal = AppSpacing.lg),
-    ) {
-        if (isLoading) {
-            ActivityIndicator(color = AppColors.primaryOn)
-        } else {
-            Text(text, style = AppTheme.textStyles.button)
-        }
+fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, isLoading: Boolean = false) = Button(
+    modifier = modifier.heightIn(min = AppSpacing.controlHeight),
+    colors = ButtonDefaults.buttonColors(containerColor = AppColors.primary, contentColor = AppColors.primaryOn, disabledContainerColor = AppColors.primary, disabledContentColor = AppColors.primaryOn),
+    contentPadding = PaddingValues(horizontal = AppSpacing.lg),
+    enabled = !isLoading,
+    onClick = onClick,
+    shape = RoundedCornerShape(AppSpacing.radiusButton),
+) {
+    if (isLoading) {
+        ActivityIndicator(color = AppColors.primaryOn)
+    } else {
+        Text(text, style = AppTheme.textStyles.button)
     }
 }
 
 @Composable
-fun SecondaryButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    color: Color = AppColors.primary,
-    enabled: Boolean = true,
-    isLoading: Boolean = false,
-) {
+fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, isLoading: Boolean = false, color: Color = AppColors.primary) {
     val activeColor = if (enabled || isLoading) color else AppColors.textDisabled
     OutlinedButton(
-        onClick = onClick,
         modifier = modifier.heightIn(min = AppSpacing.controlHeight),
-        enabled = enabled && !isLoading,
-        shape = RoundedCornerShape(AppSpacing.radiusButton),
         border = BorderStroke(AppSpacing.hairline, if (enabled || isLoading) color else AppColors.divider),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = color, disabledContentColor = activeColor),
         contentPadding = PaddingValues(horizontal = AppSpacing.lg),
+        enabled = enabled && !isLoading,
+        onClick = onClick,
+        shape = RoundedCornerShape(AppSpacing.radiusButton),
     ) {
         if (isLoading) {
             ActivityIndicator(color = color)

@@ -14,26 +14,19 @@ import org.springframework.web.server.ResponseStatusException
 
 @RestController
 @RequestMapping("/api")
-class AuthController(
-    private val userRepository: UserRepository,
-    private val authTokenRepository: AuthTokenRepository,
-    private val passwordEncoder: PasswordEncoder,
-) {
-
+class AuthController(private val authTokenRepository: AuthTokenRepository, private val passwordEncoder: PasswordEncoder, private val userRepository: UserRepository) {
     @PostMapping("/auth/login")
     fun login(@Valid @RequestBody request: LoginRequest): LoginResponse {
         val user = userRepository.findByEmailIgnoreCase(request.email)
         if (user == null || !passwordEncoder.matches(request.password, user.passwordHash)) {
             throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password")
         }
-        return LoginResponse(authTokenRepository.save(AuthToken(user)).token)
+        return LoginResponse(authTokenRepository.save(AuthToken(user = user)).token)
     }
 
     @PostMapping("/auth/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    fun logout(@RequestAttribute(AUTH_TOKEN) authToken: AuthToken) {
-        authTokenRepository.delete(authToken)
-    }
+    fun logout(@RequestAttribute(AUTH_TOKEN) authToken: AuthToken) = authTokenRepository.delete(authToken)
 
     @GetMapping("/profile")
     fun profile(@RequestAttribute(AUTH_TOKEN) authToken: AuthToken) = ProfileResponse(authToken.user.email, authToken.user.name)

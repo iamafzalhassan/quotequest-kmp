@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class SettingsViewModel(private val localStore: LocalStore) : ViewModel() {
-
     val mode: StateFlow<QuizMode> = localStore.quizMode.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), QuizMode.BINARY)
 
     fun onModeSelected(mode: QuizMode) {

@@ -12,13 +12,34 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class QuizServiceTest {
+    private val quotes = (1..12L).map { Quote(id = it, author = "Author ${it % 4}", text = "Quote $it") }
 
-    private val quotes = (1..12L).map { Quote("Quote $it", "Author ${it % 4}", id = it) }
+    /* Kept before service, which is constructed from it. */
     private val repository = mock(QuoteRepository::class.java)
+
     private val service = QuizService(repository)
 
     init {
         given(repository.findAll()).willReturn(quotes)
+    }
+
+    @Test
+    fun `answer is correct only when yes or no matches the real author`() {
+        given(repository.findById(1L)).willReturn(Optional.of(quotes[0]))
+        val realAuthor = quotes[0].author
+
+        assertTrue(service.checkAnswer(AnswerRequest(answeredYes = true, quoteId = 1L, author = realAuthor)).correct)
+        assertFalse(service.checkAnswer(AnswerRequest(answeredYes = false, quoteId = 1L, author = realAuthor)).correct)
+        assertTrue(service.checkAnswer(AnswerRequest(answeredYes = false, quoteId = 1L, author = "Someone else")).correct)
+        assertFalse(service.checkAnswer(AnswerRequest(answeredYes = true, quoteId = 1L, author = "Someone else")).correct)
+    }
+
+    @Test
+    fun `binary gives one author per question`() {
+        val questions = service.createQuiz(QuizMode.BINARY)
+
+        assertEquals(QuizService.QUESTIONS_PER_SESSION, questions.size)
+        assertTrue(questions.all { it.authors.size == 1 })
     }
 
     @Test
@@ -35,31 +56,10 @@ class QuizServiceTest {
     }
 
     @Test
-    fun `binary gives one author per question`() {
-        val questions = service.createQuiz(QuizMode.BINARY)
-
-        assertEquals(QuizService.QUESTIONS_PER_SESSION, questions.size)
-        assertTrue(questions.all { it.authors.size == 1 })
-    }
-
-    @Test
-    fun `answer is correct only when yes or no matches the real author`() {
-        given(repository.findById(1L)).willReturn(Optional.of(quotes[0]))
-        val realAuthor = quotes[0].author
-
-        assertTrue(service.checkAnswer(AnswerRequest(1L, realAuthor, answeredYes = true)).correct)
-        assertFalse(service.checkAnswer(AnswerRequest(1L, realAuthor, answeredYes = false)).correct)
-        assertTrue(service.checkAnswer(AnswerRequest(1L, "Someone else", answeredYes = false)).correct)
-        assertFalse(service.checkAnswer(AnswerRequest(1L, "Someone else", answeredYes = true)).correct)
-    }
-
-    @Test
     fun `unknown quote returns 404`() {
         given(repository.findById(99L)).willReturn(Optional.empty())
 
-        val error = assertFailsWith<ResponseStatusException> {
-            service.checkAnswer(AnswerRequest(99L, "X"))
-        }
+        val error = assertFailsWith<ResponseStatusException> { service.checkAnswer(AnswerRequest(quoteId = 99L, author = "X")) }
         assertEquals(HttpStatus.NOT_FOUND, error.statusCode)
     }
 }

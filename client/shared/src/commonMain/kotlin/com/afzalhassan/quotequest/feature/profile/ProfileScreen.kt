@@ -28,46 +28,37 @@ import quotequest.shared.generated.resources.tab_profile
 @Composable
 fun ProfileScreen(viewModel: ProfileViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    ProfileContent(state = state, onRetry = viewModel::load, onLogout = viewModel::logout)
+    ProfileContent(onLogout = viewModel::logout, onRetry = viewModel::load, state = state)
 }
 
 @Composable
-private fun ProfileContent(state: ProfileUiState, onRetry: () -> Unit, onLogout: () -> Unit) {
-    TabPage(
-        title = stringResource(Res.string.tab_profile),
-        isLoading = state.profile == null && state.error == null,
-        error = state.error,
-        onRetry = onRetry,
-        errorActions = { LogoutButton(isLoggingOut = state.isLoggingOut, onLogout = onLogout) },
-    ) {
-        state.profile?.let { ProfileCard(it) }
-        LogoutButton(isLoggingOut = state.isLoggingOut, onLogout = onLogout)
+private fun ProfileContent(onLogout: () -> Unit, onRetry: () -> Unit, state: ProfileUiState) = TabPage(
+    error = state.error,
+    errorActions = { LogoutButton(isLoggingOut = state.isLoggingOut, onLogout = onLogout) },
+    isLoading = state.profile == null && state.error == null,
+    onRetry = onRetry,
+    title = stringResource(Res.string.tab_profile),
+) {
+    state.profile?.let { ProfileCard(it) }
+    LogoutButton(isLoggingOut = state.isLoggingOut, onLogout = onLogout)
+}
+
+@Composable
+private fun LogoutButton(isLoggingOut: Boolean, onLogout: () -> Unit) = SecondaryButton(
+    modifier = Modifier.fillMaxWidth(),
+    color = AppColors.danger,
+    isLoading = isLoggingOut,
+    onClick = onLogout,
+    text = stringResource(Res.string.profile_logout),
+)
+
+@Composable
+private fun ProfileCard(profile: ProfileResponse) = AppCard(horizontalAlignment = Alignment.CenterHorizontally) {
+    Box(modifier = Modifier.size(AppSpacing.avatar).background(AppColors.primary, CircleShape), contentAlignment = Alignment.Center) {
+        Text(profile.name.initials(), style = AppTheme.textStyles.screenTitle.copy(color = AppColors.primaryOn))
     }
-}
-
-@Composable
-private fun LogoutButton(isLoggingOut: Boolean, onLogout: () -> Unit) {
-    SecondaryButton(
-        text = stringResource(Res.string.profile_logout),
-        onClick = onLogout,
-        color = AppColors.danger,
-        isLoading = isLoggingOut,
-        modifier = Modifier.fillMaxWidth(),
-    )
-}
-
-@Composable
-private fun ProfileCard(profile: ProfileResponse) {
-    AppCard(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            modifier = Modifier.size(AppSpacing.avatar).background(AppColors.primary, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(profile.name.initials(), style = AppTheme.textStyles.screenTitle.copy(color = AppColors.primaryOn))
-        }
-        Text(profile.name, style = AppTheme.textStyles.sectionHeading)
-        Text(profile.email, style = AppTheme.textStyles.label)
-    }
+    Text(profile.name, style = AppTheme.textStyles.sectionHeading)
+    Text(profile.email, style = AppTheme.textStyles.label)
 }
 
 private fun String.initials(): String = split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }

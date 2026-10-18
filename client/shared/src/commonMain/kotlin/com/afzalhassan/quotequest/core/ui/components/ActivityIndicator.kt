@@ -20,19 +20,21 @@ import com.afzalhassan.quotequest.core.ui.theme.AppColors
 import com.afzalhassan.quotequest.core.ui.theme.AppSpacing
 import kotlin.math.floor
 
-private const val PERIOD_MILLIS = 1000
-private const val TICK_COUNT = 8
 private const val TICK_LENGTH_RATIO = 2f / 3f
 private const val TICK_WIDTH_RATIO = 0.2f
+
+private const val PERIOD_MILLIS = 1000
+private const val TICK_COUNT = 8
+
 private val tickAlphas = floatArrayOf(0.18f, 0.18f, 0.18f, 0.18f, 0.28f, 0.38f, 0.48f, 0.58f)
 
 @Composable
 fun ActivityIndicator(modifier: Modifier = Modifier, color: Color = AppColors.textPrimary) {
     val position by rememberInfiniteTransition(label = "activityIndicator").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(PERIOD_MILLIS, easing = LinearEasing)),
+        initialValue = 0f,
         label = "activityIndicatorPosition",
+        targetValue = 1f,
     )
 
     Canvas(modifier.progressSemantics().size(AppSpacing.progressIndicator)) {
@@ -44,9 +46,9 @@ fun ActivityIndicator(modifier: Modifier = Modifier, color: Color = AppColors.te
             rotate(degrees = 360f / TICK_COUNT * index) {
                 drawRoundRect(
                     color = color.copy(alpha = tickAlphas[(index - activeTick).mod(TICK_COUNT)]),
-                    topLeft = Offset(center.x - tickWidth / 2f, center.y - radius),
-                    size = Size(tickWidth, radius * TICK_LENGTH_RATIO),
                     cornerRadius = CornerRadius(tickWidth / 2f),
+                    size = Size(tickWidth, radius * TICK_LENGTH_RATIO),
+                    topLeft = Offset(center.x - tickWidth / 2f, center.y - radius),
                 )
             }
         }

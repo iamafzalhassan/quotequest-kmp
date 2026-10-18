@@ -13,9 +13,12 @@ fun initKoin(context: Context, serverUrl: String) {
     val isDebuggable = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
     startKoin {
         androidContext(context)
-        modules(appModule, module {
-            single { createDataStore(androidContext().filesDir.resolve(DATA_STORE_FILE).absolutePath) }
-            single { createHttpClient(serverUrl, get(), isLoggingEnabled = isDebuggable) }
-        })
+        modules(
+            appModule,
+            module {
+                single { createDataStore(androidContext().filesDir.resolve(DATA_STORE_FILE).absolutePath) }
+                single { createHttpClient(serverUrl, get(), isLoggingEnabled = isDebuggable) }
+            },
+        )
     }
 }
