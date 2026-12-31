@@ -7,11 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository
 import java.util.UUID
 
 @Entity
-class AuthToken(
-    @Id
-    val token: String = UUID.randomUUID().toString(),
-    @ManyToOne(optional = false)
-    val user: User,
-)
+class AuthToken(@Id val token: String = UUID.randomUUID().toString(), @ManyToOne(optional = false) val user: User)
 
 interface AuthTokenRepository : JpaRepository<AuthToken, String>
