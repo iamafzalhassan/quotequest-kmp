@@ -12,8 +12,4 @@ import com.afzalhassan.quotequest.core.ui.theme.AppColors
 import com.afzalhassan.quotequest.core.ui.theme.AppTheme
 
 @Composable
-fun InlineError(message: String, modifier: Modifier = Modifier) = Text(
-    modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-    style = AppTheme.textStyles.label.copy(color = AppColors.validationError),
-    text = message,
-)
+fun InlineError(message: String, modifier: Modifier = Modifier) = Text(modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, style = AppTheme.textStyles.label.copy(color = AppColors.validationError), text = message)

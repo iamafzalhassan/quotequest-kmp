@@ -12,15 +12,7 @@ sealed interface QuizUiState {
 
     data object Loading : QuizUiState
 
-    data class Playing(
-        val index: Int = 0,
-        val score: Int = 0,
-        val questions: List<QuestionResponse>,
-        val pendingAnswer: Answer? = null,
-        val feedback: AnswerResponse? = null,
-        val mode: QuizMode,
-        val error: StringResource? = null,
-    ) : QuizUiState {
+    data class Playing(val index: Int = 0, val score: Int = 0, val questions: List<QuestionResponse>, val pendingAnswer: Answer? = null, val feedback: AnswerResponse? = null, val mode: QuizMode, val error: StringResource? = null) : QuizUiState {
         val question: QuestionResponse get() = questions[index]
     }
 }

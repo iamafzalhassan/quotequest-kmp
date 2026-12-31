@@ -65,37 +65,12 @@ private fun LoginContent(onLogin: () -> Unit, onEmailChange: (String) -> Unit, o
         onLogin()
     }
 
-    Column(
-        modifier = Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures(onTap = { focusManager.clearFocus() }) }.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(AppSpacing.screenPadding),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
+    Column(modifier = Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures(onTap = { focusManager.clearFocus() }) }.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(AppSpacing.screenPadding), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Column(modifier = Modifier.widthIn(max = AppSpacing.contentMaxWidth).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
             Text(stringResource(Res.string.login_title), style = AppTheme.textStyles.display)
             Text(modifier = Modifier.padding(bottom = AppSpacing.lg), style = AppTheme.textStyles.label, text = stringResource(Res.string.login_subtitle))
-            AppTextField(
-                contentType = ContentType.Username,
-                enabled = !state.isLoading,
-                error = state.emailError?.let { stringResource(it) },
-                hint = stringResource(Res.string.login_email_hint),
-                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, capitalization = KeyboardCapitalization.None, imeAction = ImeAction.Next, keyboardType = KeyboardType.Email),
-                label = stringResource(Res.string.login_email_label),
-                onValueChange = onEmailChange,
-                value = state.email,
-            )
-            AppTextField(
-                contentType = ContentType.Password,
-                enabled = !state.isLoading,
-                error = state.passwordError?.let { stringResource(it) },
-                hint = stringResource(Res.string.login_password_hint),
-                keyboardActions = KeyboardActions(onDone = { submit() }),
-                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Done, keyboardType = KeyboardType.Password),
-                label = stringResource(Res.string.login_password_label),
-                onValueChange = onPasswordChange,
-                trailing = { TextButton(onClick = { isPasswordVisible = !isPasswordVisible }) { Text(stringResource(if (isPasswordVisible) Res.string.login_password_hide else Res.string.login_password_show)) } },
-                value = state.password,
-                visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-            )
+            AppTextField(contentType = ContentType.Username, enabled = !state.isLoading, error = state.emailError?.let { stringResource(it) }, hint = stringResource(Res.string.login_email_hint), keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, capitalization = KeyboardCapitalization.None, imeAction = ImeAction.Next, keyboardType = KeyboardType.Email), label = stringResource(Res.string.login_email_label), onValueChange = onEmailChange, value = state.email)
+            AppTextField(contentType = ContentType.Password, enabled = !state.isLoading, error = state.passwordError?.let { stringResource(it) }, hint = stringResource(Res.string.login_password_hint), keyboardActions = KeyboardActions(onDone = { submit() }), keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Done, keyboardType = KeyboardType.Password), label = stringResource(Res.string.login_password_label), onValueChange = onPasswordChange, trailing = { TextButton(onClick = { isPasswordVisible = !isPasswordVisible }) { Text(stringResource(if (isPasswordVisible) Res.string.login_password_hide else Res.string.login_password_show)) } }, value = state.password, visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation())
             state.formError?.let { InlineError(stringResource(it)) }
             PrimaryButton(modifier = Modifier.fillMaxWidth().padding(top = AppSpacing.sm), isLoading = state.isLoading, onClick = submit, text = stringResource(Res.string.login_button))
         }

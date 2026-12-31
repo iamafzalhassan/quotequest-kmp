@@ -21,22 +21,7 @@ import quotequest.shared.generated.resources.inter_medium
 import quotequest.shared.generated.resources.inter_regular
 import quotequest.shared.generated.resources.inter_semibold
 
-private val ColorScheme = lightColorScheme(
-    background = AppColors.surfaceBase,
-    error = AppColors.danger,
-    onBackground = AppColors.textPrimary,
-    onPrimary = AppColors.primaryOn,
-    onSecondaryContainer = AppColors.primary,
-    onSurface = AppColors.textPrimary,
-    onSurfaceVariant = AppColors.textSecondary,
-    outline = AppColors.divider,
-    outlineVariant = AppColors.divider,
-    primary = AppColors.primary,
-    secondaryContainer = AppColors.surfaceField,
-    surface = AppColors.surfaceBase,
-    surfaceContainer = AppColors.surfaceCard,
-    surfaceContainerHigh = AppColors.surfaceCard,
-)
+private val ColorScheme = lightColorScheme(background = AppColors.surfaceBase, error = AppColors.danger, onBackground = AppColors.textPrimary, onPrimary = AppColors.primaryOn, onSecondaryContainer = AppColors.primary, onSurface = AppColors.textPrimary, onSurfaceVariant = AppColors.textSecondary, outline = AppColors.divider, outlineVariant = AppColors.divider, primary = AppColors.primary, secondaryContainer = AppColors.surfaceField, surface = AppColors.surfaceBase, surfaceContainer = AppColors.surfaceCard, surfaceContainerHigh = AppColors.surfaceCard)
 
 private val LocalAppTextStyles = staticCompositionLocalOf<AppTextStyles> { error("AppTextStyles are provided by QuoteQuestTheme") }
 
@@ -50,15 +35,7 @@ fun QuoteQuestTheme(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalAppTextStyles provides textStyles, LocalTextSelectionColors provides selectionColors) { MaterialTheme(colorScheme = ColorScheme, typography = typography, content = content) }
 }
 
-private fun AppTextStyles.toTypography() = Typography(
-    bodyLarge = body.withoutColor(),
-    bodyMedium = body.withoutColor(),
-    headlineSmall = screenTitle.withoutColor(),
-    labelLarge = button.withoutColor(),
-    labelMedium = fieldLabel.withoutColor(),
-    titleLarge = screenTitle.withoutColor(),
-    titleMedium = sectionHeading.withoutColor(),
-)
+private fun AppTextStyles.toTypography() = Typography(bodyLarge = body.withoutColor(), bodyMedium = body.withoutColor(), headlineSmall = screenTitle.withoutColor(), labelLarge = button.withoutColor(), labelMedium = fieldLabel.withoutColor(), titleLarge = screenTitle.withoutColor(), titleMedium = sectionHeading.withoutColor())
 
 private fun TextStyle.withoutColor() = copy(color = Color.Unspecified)
 

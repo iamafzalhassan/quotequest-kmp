@@ -32,25 +32,13 @@ fun ProfileScreen(viewModel: ProfileViewModel = koinViewModel()) {
 }
 
 @Composable
-private fun ProfileContent(onLogout: () -> Unit, onRetry: () -> Unit, state: ProfileUiState) = TabPage(
-    error = state.error,
-    errorActions = { LogoutButton(isLoggingOut = state.isLoggingOut, onLogout = onLogout) },
-    isLoading = state.profile == null && state.error == null,
-    onRetry = onRetry,
-    title = stringResource(Res.string.tab_profile),
-) {
+private fun ProfileContent(onLogout: () -> Unit, onRetry: () -> Unit, state: ProfileUiState) = TabPage(error = state.error, errorActions = { LogoutButton(isLoggingOut = state.isLoggingOut, onLogout = onLogout) }, isLoading = state.profile == null && state.error == null, onRetry = onRetry, title = stringResource(Res.string.tab_profile)) {
     state.profile?.let { ProfileCard(it) }
     LogoutButton(isLoggingOut = state.isLoggingOut, onLogout = onLogout)
 }
 
 @Composable
-private fun LogoutButton(isLoggingOut: Boolean, onLogout: () -> Unit) = SecondaryButton(
-    modifier = Modifier.fillMaxWidth(),
-    color = AppColors.danger,
-    isLoading = isLoggingOut,
-    onClick = onLogout,
-    text = stringResource(Res.string.profile_logout),
-)
+private fun LogoutButton(isLoggingOut: Boolean, onLogout: () -> Unit) = SecondaryButton(modifier = Modifier.fillMaxWidth(), color = AppColors.danger, isLoading = isLoggingOut, onClick = onLogout, text = stringResource(Res.string.profile_logout))
 
 @Composable
 private fun ProfileCard(profile: ProfileResponse) = AppCard(horizontalAlignment = Alignment.CenterHorizontally) {

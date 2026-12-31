@@ -60,12 +60,7 @@ fun QuizScreen(viewModel: QuizViewModel = koinViewModel()) {
 }
 
 @Composable
-private fun QuizContent(onNext: () -> Unit, onRestart: () -> Unit, onAnswer: (Answer) -> Unit, state: QuizUiState) = TabPage(
-    error = (state as? QuizUiState.Error)?.message,
-    isLoading = state is QuizUiState.Loading,
-    onRetry = onRestart,
-    title = stringResource(Res.string.tab_quiz),
-) {
+private fun QuizContent(onNext: () -> Unit, onRestart: () -> Unit, onAnswer: (Answer) -> Unit, state: QuizUiState) = TabPage(error = (state as? QuizUiState.Error)?.message, isLoading = state is QuizUiState.Loading, onRetry = onRestart, title = stringResource(Res.string.tab_quiz)) {
     when (state) {
         QuizUiState.Loading, is QuizUiState.Error -> Unit
         is QuizUiState.Playing -> {
@@ -118,22 +113,10 @@ private fun AnswerButtons(onAnswer: (Answer) -> Unit, playing: QuizUiState.Playi
 }
 
 @Composable
-private fun AnswerButton(text: String, onAnswer: (Answer) -> Unit, answer: Answer, pending: Answer?, modifier: Modifier) = SecondaryButton(
-    modifier = modifier,
-    enabled = pending == null,
-    isLoading = pending == answer,
-    onClick = { onAnswer(answer) },
-    text = text,
-)
+private fun AnswerButton(text: String, onAnswer: (Answer) -> Unit, answer: Answer, pending: Answer?, modifier: Modifier) = SecondaryButton(modifier = modifier, enabled = pending == null, isLoading = pending == answer, onClick = { onAnswer(answer) }, text = text)
 
 @Composable
-private fun FeedbackDialog(onOk: () -> Unit, feedback: AnswerResponse) = AlertDialog(
-    confirmButton = { TextButton(onClick = onOk) { Text(stringResource(Res.string.action_ok)) } },
-    onDismissRequest = onOk,
-    properties = DialogProperties(dismissOnClickOutside = false),
-    text = { Text(stringResource(Res.string.quiz_right_answer, feedback.rightAnswer)) },
-    title = { Text(color = if (feedback.correct) AppColors.success else AppColors.danger, text = stringResource(if (feedback.correct) Res.string.quiz_correct else Res.string.quiz_wrong)) },
-)
+private fun FeedbackDialog(onOk: () -> Unit, feedback: AnswerResponse) = AlertDialog(confirmButton = { TextButton(onClick = onOk) { Text(stringResource(Res.string.action_ok)) } }, onDismissRequest = onOk, properties = DialogProperties(dismissOnClickOutside = false), text = { Text(stringResource(Res.string.quiz_right_answer, feedback.rightAnswer)) }, title = { Text(color = if (feedback.correct) AppColors.success else AppColors.danger, text = stringResource(if (feedback.correct) Res.string.quiz_correct else Res.string.quiz_wrong)) })
 
 @Composable
 private fun Results(onRestart: () -> Unit, finished: QuizUiState.Finished) {

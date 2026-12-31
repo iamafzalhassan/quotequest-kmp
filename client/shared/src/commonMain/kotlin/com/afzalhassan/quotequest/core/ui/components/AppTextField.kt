@@ -32,20 +32,7 @@ import com.afzalhassan.quotequest.core.ui.theme.AppSpacing
 import com.afzalhassan.quotequest.core.ui.theme.AppTheme
 
 @Composable
-fun AppTextField(
-    hint: String,
-    label: String,
-    value: String,
-    onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    error: String? = null,
-    trailing: (@Composable () -> Unit)? = null,
-    contentType: ContentType? = null,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
-) {
+fun AppTextField(hint: String, label: String, value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, error: String? = null, trailing: (@Composable () -> Unit)? = null, contentType: ContentType? = null, keyboardActions: KeyboardActions = KeyboardActions.Default, keyboardOptions: KeyboardOptions = KeyboardOptions.Default, visualTransformation: VisualTransformation = VisualTransformation.None) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
     val shape = RoundedCornerShape(AppSpacing.radiusField)
@@ -57,12 +44,10 @@ fun AppTextField(
 
     Column(modifier) {
         BasicTextField(
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics {
-                    if (error != null) error(error)
-                    if (contentType != null) this.contentType = contentType
-                },
+            modifier = Modifier.fillMaxWidth().semantics {
+                if (error != null) error(error)
+                if (contentType != null) this.contentType = contentType
+            },
             cursorBrush = SolidColor(AppColors.primary),
             enabled = enabled,
             interactionSource = interactionSource,
@@ -74,15 +59,7 @@ fun AppTextField(
             value = value,
             visualTransformation = visualTransformation,
         ) { innerTextField ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = AppSpacing.controlHeight)
-                    .background(AppColors.surfaceField, shape)
-                    .border(AppSpacing.hairline, borderColor, shape)
-                    .padding(end = if (trailing == null) AppSpacing.md else AppSpacing.xs, start = AppSpacing.md),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            Row(modifier = Modifier.fillMaxWidth().heightIn(min = AppSpacing.controlHeight).background(AppColors.surfaceField, shape).border(AppSpacing.hairline, borderColor, shape).padding(end = if (trailing == null) AppSpacing.md else AppSpacing.xs, start = AppSpacing.md), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).padding(vertical = AppSpacing.sm)) {
                     Text(style = AppTheme.textStyles.fieldLabel.copy(color = if (isFocused) AppColors.primary else AppColors.textSecondary), text = label)
                     Box {

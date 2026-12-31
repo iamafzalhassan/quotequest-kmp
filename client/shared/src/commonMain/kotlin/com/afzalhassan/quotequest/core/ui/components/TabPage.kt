@@ -20,15 +20,7 @@ import com.afzalhassan.quotequest.core.ui.theme.AppTheme
 import org.jetbrains.compose.resources.StringResource
 
 @Composable
-fun TabPage(
-    title: String,
-    modifier: Modifier = Modifier,
-    isLoading: Boolean = false,
-    onRetry: () -> Unit = {},
-    errorActions: @Composable ColumnScope.() -> Unit = {},
-    error: StringResource? = null,
-    content: @Composable ColumnScope.() -> Unit,
-) = Box(modifier.fillMaxSize()) {
+fun TabPage(title: String, modifier: Modifier = Modifier, isLoading: Boolean = false, onRetry: () -> Unit = {}, errorActions: @Composable ColumnScope.() -> Unit = {}, error: StringResource? = null, content: @Composable ColumnScope.() -> Unit) = Box(modifier.fillMaxSize()) {
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(AppSpacing.screenPadding), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(modifier = Modifier.widthIn(max = AppSpacing.contentMaxWidth).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AppSpacing.lg)) {
             Text(title, style = AppTheme.textStyles.screenTitle)

@@ -34,17 +34,7 @@ fun <T> ChoiceRow(options: List<T>, onSelect: (T) -> Unit, label: @Composable (T
             val background by animateColorAsState(if (isSelected) AppColors.primary else AppColors.surfaceCard, label = "choiceBackground")
             val content by animateColorAsState(if (isSelected) AppColors.primaryOn else AppColors.textPrimary, label = "choiceContent")
 
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = AppSpacing.controlHeight)
-                    .clip(shape)
-                    .background(background, shape)
-                    .border(AppSpacing.hairline, if (isSelected) AppColors.primary else AppColors.divider, shape)
-                    .selectable(onClick = { onSelect(option) }, role = Role.RadioButton, selected = isSelected)
-                    .padding(horizontal = AppSpacing.sm),
-                contentAlignment = Alignment.Center,
-            ) { Text(maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTheme.textStyles.button.copy(color = content), text = label(option)) }
+            Box(modifier = Modifier.weight(1f).heightIn(min = AppSpacing.controlHeight).clip(shape).background(background, shape).border(AppSpacing.hairline, if (isSelected) AppColors.primary else AppColors.divider, shape).selectable(onClick = { onSelect(option) }, role = Role.RadioButton, selected = isSelected).padding(horizontal = AppSpacing.sm), contentAlignment = Alignment.Center) { Text(maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTheme.textStyles.button.copy(color = content), text = label(option)) }
         }
     }
 }

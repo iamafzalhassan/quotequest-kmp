@@ -17,10 +17,5 @@ import com.afzalhassan.quotequest.core.ui.theme.AppSpacing
 @Composable
 fun AppCard(modifier: Modifier = Modifier, horizontalAlignment: Alignment.Horizontal = Alignment.Start, content: @Composable ColumnScope.() -> Unit) {
     val shape = RoundedCornerShape(AppSpacing.radiusCard)
-    Column(
-        modifier = modifier.fillMaxWidth().background(AppColors.surfaceCard, shape).border(AppSpacing.hairline, AppColors.divider, shape).padding(AppSpacing.lg),
-        horizontalAlignment = horizontalAlignment,
-        verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
-        content = content,
-    )
+    Column(modifier = modifier.fillMaxWidth().background(AppColors.surfaceCard, shape).border(AppSpacing.hairline, AppColors.divider, shape).padding(AppSpacing.lg), horizontalAlignment = horizontalAlignment, verticalArrangement = Arrangement.spacedBy(AppSpacing.md), content = content)
 }

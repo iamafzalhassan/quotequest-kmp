@@ -30,12 +30,7 @@ private val tickAlphas = floatArrayOf(0.18f, 0.18f, 0.18f, 0.18f, 0.28f, 0.38f, 
 
 @Composable
 fun ActivityIndicator(modifier: Modifier = Modifier, color: Color = AppColors.textPrimary) {
-    val position by rememberInfiniteTransition(label = "activityIndicator").animateFloat(
-        animationSpec = infiniteRepeatable(tween(PERIOD_MILLIS, easing = LinearEasing)),
-        initialValue = 0f,
-        label = "activityIndicatorPosition",
-        targetValue = 1f,
-    )
+    val position by rememberInfiniteTransition(label = "activityIndicator").animateFloat(animationSpec = infiniteRepeatable(tween(PERIOD_MILLIS, easing = LinearEasing)), initialValue = 0f, label = "activityIndicatorPosition", targetValue = 1f)
 
     Canvas(modifier.progressSemantics().size(AppSpacing.progressIndicator)) {
         val radius = size.minDimension / 2f
@@ -44,12 +39,7 @@ fun ActivityIndicator(modifier: Modifier = Modifier, color: Color = AppColors.te
 
         repeat(TICK_COUNT) { index ->
             rotate(degrees = 360f / TICK_COUNT * index) {
-                drawRoundRect(
-                    color = color.copy(alpha = tickAlphas[(index - activeTick).mod(TICK_COUNT)]),
-                    cornerRadius = CornerRadius(tickWidth / 2f),
-                    size = Size(tickWidth, radius * TICK_LENGTH_RATIO),
-                    topLeft = Offset(center.x - tickWidth / 2f, center.y - radius),
-                )
+                drawRoundRect(color = color.copy(alpha = tickAlphas[(index - activeTick).mod(TICK_COUNT)]), cornerRadius = CornerRadius(tickWidth / 2f), size = Size(tickWidth, radius * TICK_LENGTH_RATIO), topLeft = Offset(center.x - tickWidth / 2f, center.y - radius))
             }
         }
     }
